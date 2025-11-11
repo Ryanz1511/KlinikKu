@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klinik-Ku - Asisten AI</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="header-left">
+          <h2>🤖 Asisten Kesehatan AI</h2>
+          <p id="userEmail">Konsultasi Gratis 24/7</p>
+        </div>
+        <button onclick="window.location.href='main.html'" class="btn-back">
+          ← Kembali
+        </button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="bot-message">
+          <div class="message-content">
+            <strong>Asisten Klinik-Ku AI</strong>
+            <p>Halo! 👋 Selamat datang di Asisten Kesehatan Klinik-Ku.</p>
+            <p>Saya dapat membantu Anda dengan:</p>
+            <ul>
+              <li>💊 Informasi tentang gejala dan penyakit umum</li>
+              <li>🏥 Rekomendasi dokter spesialis yang tepat</li>
+              <li>💡 Saran pertolongan pertama</li>
+              <li>📋 Tips menjaga kesehatan</li>
+            </ul>
+            <p>
+              Silakan ceritakan keluhan Anda! Saya akan bantu memberikan saran
+              dan merekomendasikan dokter jika diperlukan. 💙
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <form id="chatForm">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Ketik keluhan atau pertanyaan Anda..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Kirim</button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getAuth,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAfWbwEUANTWVe3MTORHyfj_9TTgEVBrVE",
+        authDomain: "klinik-ku-9bb01.firebaseapp.com",
+        projectId: "klinik-ku-9bb01",
+        storageBucket: "klinik-ku-9bb01.firebasestorage.app",
+        messagingSenderId: "768311959859",
+        appId: "1:768311959859:web:38f3dff7bce9145c151e46",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = "login.html";
+        }
+      });
+
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const messageInput = document.getElementById("messageInput");
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        addMessage(message, "user");
+        messageInput.value = "";
+
+        const typingDiv = addTypingIndicator();
+
+        try {
+          const userId = auth.currentUser.uid;
+          const response = await fetch("http://localhost:3000/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: message,
+              userId: userId,
+            }),
+          });
+
+          const data = await response.json();
+
+          typingDiv.remove();
+          addMessage(data.response, "bot", data.doctorRecommendation);
+        } catch (error) {
+          typingDiv.remove();
+          addMessage("Maaf, terjadi kesalahan. Silakan coba lagi.", "bot");
+          console.error("Chat error:", error);
+        }
+      });
+
+      function addMessage(text, sender, doctorRec = null) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className =
+          sender === "user" ? "user-message" : "bot-message";
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "message-content";
+
+        if (sender === "bot") {
+          const strong = document.createElement("strong");
+          strong.textContent = "Asisten Klinik-Ku AI";
+          contentDiv.appendChild(strong);
+        }
+
+        const p = document.createElement("p");
+        p.innerHTML = text.replace(/\n/g, "<br>");
+        contentDiv.appendChild(p);
+
+        // Add doctor recommendation button
+        if (doctorRec) {
+          const recDiv = document.createElement("div");
+          recDiv.style.marginTop = "15px";
+          recDiv.style.padding = "15px";
+          recDiv.style.background = "#f0fdf4";
+          recDiv.style.borderRadius = "10px";
+          recDiv.style.border = "2px solid #10b981";
+
+          const recTitle = document.createElement("p");
+          recTitle.innerHTML = "<strong>👨‍⚕️ Rekomendasi Dokter:</strong>";
+          recDiv.appendChild(recTitle);
+
+          const recText = document.createElement("p");
+          recText.textContent = doctorRec.text;
+          recDiv.appendChild(recText);
+
+          const recBtn = document.createElement("button");
+          recBtn.textContent = "📅 Konsultasi dengan " + doctorRec.specialty;
+          recBtn.style.marginTop = "10px";
+          recBtn.style.padding = "10px 20px";
+          recBtn.style.background = "#10b981";
+          recBtn.style.color = "white";
+          recBtn.style.border = "none";
+          recBtn.style.borderRadius = "8px";
+          recBtn.style.cursor = "pointer";
+          recBtn.style.fontWeight = "600";
+          recBtn.onclick = () => (window.location.href = "doctors.html");
+
+          recDiv.appendChild(recBtn);
+          contentDiv.appendChild(recDiv);
+        }
+
+        const time = document.createElement("span");
+        time.className = "message-time";
+        time.textContent = new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        contentDiv.appendChild(time);
+
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return messageDiv;
+      }
+
+      function addTypingIndicator() {
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "bot-message typing-indicator";
+        typingDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+        chatMessages.appendChild(typingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return typingDiv;
+      }
+    </script>
+  </body>
+</html>

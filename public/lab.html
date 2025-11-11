@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab Kesehatan - Klinik-Ku</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-light: #f0fdf4;
+        --text-dark: #1f2937;
+        --text-gray: #6b7280;
+        --border-color: #d1fae5;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg-light);
+        min-height: 100vh;
+      }
+
+      /* Header */
+      .dashboard-header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-green) 0%,
+          var(--primary-dark) 100%
+        );
+        color: white;
+        padding: 20px 0;
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section h1 {
+        font-size: 1.8em;
+      }
+
+      .btn-back {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-back:hover {
+        background: white;
+        color: var(--primary-green);
+      }
+
+      /* Main Container */
+      .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .page-title {
+        font-size: 2.5em;
+        color: var(--text-dark);
+        margin-bottom: 10px;
+      }
+
+      .page-subtitle {
+        color: var(--text-gray);
+        font-size: 1.1em;
+      }
+
+      /* Category Tabs */
+      .category-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 30px;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);
+      }
+
+      .tab-btn {
+        padding: 12px 24px;
+        background: white;
+        border: 2px solid var(--primary-green);
+        color: var(--primary-green);
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-size: 0.95em;
+      }
+
+      .tab-btn:hover {
+        background: var(--bg-light);
+        transform: translateY(-2px);
+      }
+
+      .tab-btn.active {
+        background: var(--primary-green);
+        color: white;
+      }
+
+      /* Lab Tests Grid */
+      .lab-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      .lab-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .lab-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+        border-color: var(--primary-green);
+      }
+
+      .lab-icon {
+        font-size: 3.5em;
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .popular-badge {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75em;
+        display: inline-block;
+        margin-bottom: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .lab-name {
+        font-size: 1.25em;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+      }
+
+      .lab-type {
+        color: var(--primary-green);
+        font-size: 0.9em;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .lab-desc {
+        color: var(--text-gray);
+        font-size: 0.9em;
+        margin-bottom: 15px;
+        line-height: 1.5;
+        flex-grow: 1;
+      }
+
+      .lab-includes {
+        background: var(--bg-light);
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 0.85em;
+      }
+
+      .lab-includes strong {
+        color: var(--text-dark);
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      .lab-includes ul {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .lab-includes li {
+        color: var(--text-gray);
+        padding: 2px 0;
+      }
+
+      .lab-includes li:before {
+        content: "✓ ";
+        color: var(--primary-green);
+        font-weight: bold;
+      }
+
+      .lab-meta {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        font-size: 0.85em;
+      }
+
+      .meta-badge {
+        background: var(--bg-light);
+        color: var(--text-gray);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+
+      .lab-price {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 15px;
+      }
+
+      .price-note {
+        font-size: 0.75em;
+        color: var(--text-gray);
+        margin-top: -10px;
+        margin-bottom: 15px;
+      }
+
+      .btn-order {
+        width: 100%;
+        padding: 14px;
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 1em;
+      }
+
+      .btn-order:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-order:active {
+        transform: translateY(0);
+      }
+
+      /* Info Banner */
+      .info-banner {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        border-left: 4px solid #3b82f6;
+      }
+
+      .info-banner h3 {
+        color: #1e40af;
+        margin-bottom: 10px;
+        font-size: 1.1em;
+      }
+
+      .info-banner ul {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .info-banner li {
+        color: #1e3a8a;
+        padding: 5px 0;
+        font-size: 0.95em;
+      }
+
+      .info-banner li:before {
+        content: "• ";
+        color: #3b82f6;
+        font-weight: bold;
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-gray);
+        grid-column: 1 / -1;
+      }
+
+      .no-results-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .page-title {
+          font-size: 2em;
+        }
+
+        .lab-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .category-tabs {
+          justify-content: flex-start;
+        }
+
+        .tab-btn {
+          font-size: 0.85em;
+          padding: 10px 18px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .lab-card {
+          padding: 20px;
+        }
+
+        .page-title {
+          font-size: 1.75em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="dashboard-header">
+      <div class="header-container">
+        <div class="logo-section">
+          <h1>🔬 Lab Kesehatan Klinik-Ku</h1>
+        </div>
+        <a href="main.html" class="btn-back">← Kembali</a>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div class="page-header">
+        <h2 class="page-title">Layanan Laboratorium</h2>
+        <p class="page-subtitle">
+          Pemeriksaan lab lengkap dengan hasil akurat dan cepat
+        </p>
+      </div>
+
+      <div class="info-banner">
+        <h3>ℹ️ Informasi Penting</h3>
+        <ul>
+          <li>Hasil lab tersedia dalam 1-2 hari kerja</li>
+          <li>Pengambilan sampel bisa di rumah atau di klinik</li>
+          <li>
+            Puasa 8-12 jam untuk pemeriksaan tertentu (Gula Darah, Kolesterol)
+          </li>
+          <li>Konsultasi gratis dengan dokter untuk pembacaan hasil</li>
+        </ul>
+      </div>
+
+      <div class="category-tabs">
+        <button class="tab-btn active" onclick="filterCategory('all')">
+          🏷️ Semua Tes
+        </button>
+        <button class="tab-btn" onclick="filterCategory('paket')">
+          📦 Paket Lengkap
+        </button>
+        <button class="tab-btn" onclick="filterCategory('darah')">
+          🩸 Tes Darah
+        </button>
+        <button class="tab-btn" onclick="filterCategory('urine')">
+          💧 Tes Urine
+        </button>
+        <button class="tab-btn" onclick="filterCategory('hormon')">
+          ⚗️ Tes Hormon
+        </button>
+        <button class="tab-btn" onclick="filterCategory('lainnya')">
+          🔬 Lainnya
+        </button>
+      </div>
+
+      <div class="lab-grid" id="labGrid">
+        <!-- Lab tests will be loaded here -->
+      </div>
+    </div>
+
+    <script type="module">
+      const labTests = [
+        {
+          id: 1,
+          name: "Paket Medical Check Up Basic",
+          type: "Paket Lengkap",
+          category: "paket",
+          desc: "Pemeriksaan kesehatan menyeluruh untuk deteksi dini penyakit",
+          price: "Rp 450.000",
+          icon: "📋",
+          popular: true,
+          duration: "2 hari",
+          fasting: "8-12 jam",
+          includes: [
+            "Pemeriksaan Fisik",
+            "Darah Lengkap",
+            "Gula Darah",
+            "Kolesterol Total",
+            "Fungsi Hati",
+            "Fungsi Ginjal",
+            "Urine Lengkap",
+          ],
+        },
+        {
+          id: 2,
+          name: "Paket Medical Check Up Premium",
+          type: "Paket Lengkap",
+          category: "paket",
+          desc: "Pemeriksaan lengkap termasuk jantung dan kanker",
+          price: "Rp 1.200.000",
+          icon: "📋",
+          popular: true,
+          duration: "2-3 hari",
+          fasting: "8-12 jam",
+          includes: [
+            "Semua tes Basic",
+            "EKG",
+            "Rontgen Thorax",
+            "USG Abdomen",
+            "Tumor Marker",
+            "Vitamin D",
+          ],
+        },
+        {
+          id: 3,
+          name: "Cek Darah Lengkap (CBC)",
+          type: "Hematologi",
+          category: "darah",
+          desc: "Pemeriksaan komponen darah lengkap",
+          price: "Rp 75.000",
+          icon: "🩸",
+          popular: false,
+          duration: "1 hari",
+          fasting: "Tidak perlu",
+          includes: [
+            "Hemoglobin",
+            "Leukosit",
+            "Trombosit",
+            "Hematokrit",
+            "Eritrosit",
+          ],
+        },
+        {
+          id: 4,
+          name: "Gula Darah Puasa & 2 Jam PP",
+          type: "Metabolik",
+          category: "darah",
+          desc: "Pemeriksaan kadar gula darah untuk deteksi diabetes",
+          price: "Rp 85.000",
+          icon: "🍬",
+          popular: true,
+          duration: "1 hari",
+          fasting: "8-12 jam",
+          includes: ["Gula Darah Puasa", "Gula Darah 2 Jam PP"],
+        },
+        {
+          id: 5,
+          name: "HbA1c (Gula Darah 3 Bulan)",
+          type: "Metabolik",
+          category: "darah",
+          desc: "Rata-rata gula darah 3 bulan terakhir",
+          price: "Rp 120.000",
+          icon: "📊",
+          popular: false,
+          duration: "1 hari",
+          fasting: "Tidak perlu",
+          includes: ["HbA1c"],
+        },
+        {
+          id: 6,
+          name: "Profil Lipid Lengkap",
+          type: "Metabolik",
+          category: "darah",
+          desc: "Pemeriksaan kolesterol dan lemak darah",
+          price: "Rp 150.000",
+          icon: "💛",
+          popular: true,
+          duration: "1 hari",
+          fasting: "10-12 jam",
+          includes: ["Kolesterol Total", "HDL", "LDL", "Trigliserida"],
+        },
+        {
+          id: 7,
+          name: "Fungsi Hati (SGOT, SGPT)",
+          type: "Kimia Klinik",
+          category: "darah",
+          desc: "Pemeriksaan fungsi dan kesehatan hati",
+          price: "Rp 95.000",
+          icon: "🫀",
+          popular: false,
+          duration: "1 hari",
+          fasting: "8 jam",
+          includes: ["SGOT", "SGPT", "Bilirubin"],
+        },
+        {
+          id: 8,
+          name: "Fungsi Ginjal Lengkap",
+          type: "Kimia Klinik",
+          category: "darah",
+          desc: "Pemeriksaan kesehatan ginjal",
+          price: "Rp 110.000",
+          icon: "🔬",
+          popular: false,
+          duration: "1 hari",
+          fasting: "Tidak perlu",
+          includes: ["Ureum", "Kreatinin", "Asam Urat"],
+        },
+        {
+          id: 9,
+          name: "Urine Lengkap",
+          type: "Urine",
+          category: "urine",
+          desc: "Pemeriksaan urine untuk deteksi infeksi dan penyakit ginjal",
+          price: "Rp 50.000",
+          icon: "💧",
+          popular: false,
+          duration: "1 hari",
+          fasting: "Tidak perlu",
+          includes: ["Warna & Kejernihan", "Protein", "Glukosa", "Sedimen"],
+        },
+        {
+          id: 10,
+          name: "Hormon Tiroid (TSH, T3, T4)",
+          type: "Hormon",
+          category: "hormon",
+          desc: "Pemeriksaan fungsi kelenjar tiroid",
+          price: "Rp 280.000",
+          icon: "⚗️",
+          popular: false,
+          duration: "2 hari",
+          fasting: "Tidak perlu",
+          includes: ["TSH", "Free T3", "Free T4"],
+        },
+        {
+          id: 11,
+          name: "Tes Kehamilan (hCG)",
+          type: "Hormon",
+          category: "hormon",
+          desc: "Konfirmasi kehamilan melalui tes darah",
+          price: "Rp 85.000",
+          icon: "🤰",
+          popular: true,
+          duration: "1 hari",
+          fasting: "Tidak perlu",
+          includes: ["Beta hCG"],
+        },
+        {
+          id: 12,
+          name: "Tes Hepatitis B & C",
+          type: "Serologi",
+          category: "lainnya",
+          desc: "Deteksi virus hepatitis B dan C",
+          price: "Rp 180.000",
+          icon: "💉",
+          popular: false,
+          duration: "2 hari",
+          fasting: "Tidak perlu",
+          includes: ["HBsAg", "Anti HCV"],
+        },
+        {
+          id: 13,
+          name: "Tes HIV",
+          type: "Serologi",
+          category: "lainnya",
+          desc: "Skrining HIV dengan kerahasiaan terjamin",
+          price: "Rp 150.000",
+          icon: "🔬",
+          popular: false,
+          duration: "2 hari",
+          fasting: "Tidak perlu",
+          includes: ["Anti HIV 1 & 2"],
+        },
+        {
+          id: 14,
+          name: "Tes Alergi Panel",
+          type: "Imunologi",
+          category: "lainnya",
+          desc: "Deteksi alergi terhadap berbagai zat",
+          price: "Rp 650.000",
+          icon: "🌾",
+          popular: false,
+          duration: "3 hari",
+          fasting: "Tidak perlu",
+          includes: ["20 Panel Alergen", "Makanan & Debu", "IgE Total"],
+        },
+        {
+          id: 15,
+          name: "Vitamin D",
+          type: "Vitamin",
+          category: "lainnya",
+          desc: "Pemeriksaan kadar vitamin D dalam darah",
+          price: "Rp 320.000",
+          icon: "☀️",
+          popular: false,
+          duration: "2 hari",
+          fasting: "Tidak perlu",
+          includes: ["25-OH Vitamin D"],
+        },
+      ];
+
+      let currentCategory = "all";
+
+      function renderLabTests(category = "all") {
+        const grid = document.getElementById("labGrid");
+        const filtered =
+          category === "all"
+            ? labTests
+            : labTests.filter((test) => test.category === category);
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="no-results">
+              <div class="no-results-icon">🔍</div>
+              <h3>Tidak ada tes ditemukan</h3>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (test) => `
+            <div class="lab-card">
+              <div class="lab-icon">${test.icon}</div>
+              ${
+                test.popular
+                  ? '<div class="popular-badge">⭐ Populer</div>'
+                  : ""
+              }
+              <div class="lab-name">${test.name}</div>
+              <div class="lab-type">${test.type}</div>
+              <div class="lab-desc">${test.desc}</div>
+              
+              <div class="lab-includes">
+                <strong>Termasuk:</strong>
+                <ul>
+                  ${test.includes.map((item) => `<li>${item}</li>`).join("")}
+                </ul>
+              </div>
+              
+              <div class="lab-meta">
+                <div class="meta-badge">⏱️ ${test.duration}</div>
+                <div class="meta-badge">🍽️ ${test.fasting}</div>
+              </div>
+              
+              <div class="lab-price">${test.price}</div>
+              <div class="price-note">*Sudah termasuk konsultasi hasil</div>
+              
+              <button class="btn-order" onclick="orderTest(${test.id})">
+                📅 Pesan Sekarang
+              </button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      window.filterCategory = function (category) {
+        currentCategory = category;
+        renderLabTests(category);
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+      };
+
+      window.orderTest = function (testId) {
+        const test = labTests.find((t) => t.id === testId);
+
+        const message = `
+✅ Pemesanan Tes Lab
+
+Tes: ${test.name}
+Harga: ${test.price}
+Waktu Hasil: ${test.duration}
+Persiapan: ${test.fasting}
+
+Pilih lokasi pengambilan sampel:
+1. Di Klinik (gratis)
+2. Di Rumah (+Rp 50.000)
+
+Silakan hubungi customer service kami untuk konfirmasi jadwal.
+        `;
+
+        alert(message.trim());
+      };
+
+      renderLabTests();
+    </script>
+  </body>
+</html>

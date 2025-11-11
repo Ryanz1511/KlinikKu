@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Klinik-Ku - Login</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="auth-box">
+        <div class="logo">
+          <h1>🏥 Klinik-Ku</h1>
+          <p>Kesehatan Anda, Prioritas Kami</p>
+        </div>
+
+        <form id="loginForm">
+          <h2>Masuk</h2>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="nama@email.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Masukkan password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary">Masuk</button>
+
+          <div class="divider">atau</div>
+
+          <p class="text-center">
+            Belum punya akun?
+            <a href="register.html">Daftar di sini</a>
+          </p>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+      // Firebase config - GANTI DENGAN CONFIG ANDA
+      const firebaseConfig = {
+        apiKey: "AIzaSyAfWbwEUANTWVe3MTORHyfj_9TTgEVBrVE",
+        authDomain: "klinik-ku-9bb01.firebaseapp.com",
+        projectId: "klinik-ku-9bb01",
+        storageBucket: "klinik-ku-9bb01.firebasestorage.app",
+        messagingSenderId: "768311959859",
+        appId: "1:768311959859:web:38f3dff7bce9145c151e46",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const messageDiv = document.getElementById("message");
+
+          try {
+            const userCredential = await signInWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+            messageDiv.className = "message success";
+            messageDiv.textContent = "Login berhasil! Mengalihkan...";
+
+            // Save user ID to localStorage
+            localStorage.setItem("userId", userCredential.user.uid);
+            localStorage.setItem("userEmail", userCredential.user.email);
+
+            setTimeout(() => {
+              window.location.href = "main.html";
+            }, 1000);
+          } catch (error) {
+            messageDiv.className = "message error";
+
+            switch (error.code) {
+              case "auth/user-not-found":
+                messageDiv.textContent = "Email tidak ditemukan";
+                break;
+              case "auth/wrong-password":
+                messageDiv.textContent = "Password salah";
+                break;
+              case "auth/invalid-email":
+                messageDiv.textContent = "Format email tidak valid";
+                break;
+              default:
+                messageDiv.textContent = "Login gagal: " + error.message;
+            }
+          }
+        });
+    </script>
+  </body>
+</html>

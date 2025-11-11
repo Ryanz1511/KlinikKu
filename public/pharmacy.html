@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apotek Online - Klinik-Ku</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-green: #10b981;
+        --primary-dark: #059669;
+        --bg-light: #f0fdf4;
+        --text-dark: #1f2937;
+        --text-gray: #6b7280;
+        --border-color: #d1fae5;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--bg-light);
+        min-height: 100vh;
+      }
+
+      /* Header */
+      .dashboard-header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-green) 0%,
+          var(--primary-dark) 100%
+        );
+        color: white;
+        padding: 20px 0;
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section h1 {
+        font-size: 1.8em;
+      }
+
+      .btn-back {
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-back:hover {
+        background: white;
+        color: var(--primary-green);
+      }
+
+      /* Main Container */
+      .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .page-title {
+        font-size: 2.5em;
+        color: var(--text-dark);
+        margin-bottom: 10px;
+      }
+
+      .page-subtitle {
+        color: var(--text-gray);
+        font-size: 1.1em;
+      }
+
+      /* Search and Filter Section */
+      .filter-section {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);
+        margin-bottom: 30px;
+      }
+
+      .search-bar {
+        margin-bottom: 20px;
+      }
+
+      .search-bar input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        font-size: 1em;
+        transition: all 0.3s;
+      }
+
+      .search-bar input:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      }
+
+      .category-filter {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .category-btn {
+        padding: 12px 24px;
+        background: white;
+        border: 2px solid var(--primary-green);
+        color: var(--primary-green);
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-size: 0.95em;
+      }
+
+      .category-btn:hover {
+        background: var(--bg-light);
+        transform: translateY(-2px);
+      }
+
+      .category-btn.active {
+        background: var(--primary-green);
+        color: white;
+      }
+
+      /* Pharmacy Grid */
+      .pharmacy-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+      }
+
+      .medicine-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 6px rgba(16, 185, 129, 0.1);
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .medicine-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+        border-color: var(--primary-green);
+      }
+
+      .medicine-icon {
+        font-size: 3.5em;
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .prescription-required {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75em;
+        display: inline-block;
+        margin-bottom: 12px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .medicine-name {
+        font-size: 1.25em;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+      }
+
+      .medicine-type {
+        color: var(--primary-green);
+        font-size: 0.9em;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .medicine-desc {
+        color: var(--text-gray);
+        font-size: 0.9em;
+        margin-bottom: 15px;
+        line-height: 1.5;
+        flex-grow: 1;
+      }
+
+      .medicine-price {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 15px;
+      }
+
+      .btn-buy {
+        width: 100%;
+        padding: 14px;
+        background: var(--primary-green);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 1em;
+      }
+
+      .btn-buy:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-buy:active {
+        transform: translateY(0);
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-gray);
+      }
+
+      .no-results-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+      }
+
+      .no-results h3 {
+        font-size: 1.5em;
+        color: var(--text-dark);
+        margin-bottom: 10px;
+      }
+
+      /* Loading State */
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .loading {
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .page-title {
+          font-size: 2em;
+        }
+
+        .pharmacy-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .category-filter {
+          justify-content: flex-start;
+        }
+
+        .category-btn {
+          font-size: 0.85em;
+          padding: 10px 18px;
+        }
+
+        .filter-section {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .medicine-card {
+          padding: 20px;
+        }
+
+        .page-title {
+          font-size: 1.75em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="dashboard-header">
+      <div class="header-container">
+        <div class="logo-section">
+          <h1>💊 Apotek Klinik-Ku</h1>
+        </div>
+        <a href="main.html" class="btn-back">← Kembali</a>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div class="page-header">
+        <h2 class="page-title">Apotek Online</h2>
+        <p class="page-subtitle">
+          Pesan obat dengan resep dokter, diantar ke rumah Anda
+        </p>
+      </div>
+
+      <div class="filter-section">
+        <div class="search-bar">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="🔍 Cari obat berdasarkan nama..."
+          />
+        </div>
+
+        <div class="category-filter">
+          <button class="category-btn active" onclick="filterCategory('all')">
+            🏷️ Semua
+          </button>
+          <button class="category-btn" onclick="filterCategory('paracetamol')">
+            💊 Pereda Nyeri
+          </button>
+          <button class="category-btn" onclick="filterCategory('vitamin')">
+            🍊 Vitamin
+          </button>
+          <button class="category-btn" onclick="filterCategory('supplement')">
+            ⚡ Suplemen
+          </button>
+          <button class="category-btn" onclick="filterCategory('antibiotik')">
+            💉 Antibiotik
+          </button>
+          <button class="category-btn" onclick="filterCategory('flu')">
+            🤧 Flu & Batuk
+          </button>
+        </div>
+      </div>
+
+      <div class="pharmacy-grid" id="pharmacyGrid">
+        <!-- Products will be loaded here -->
+      </div>
+    </div>
+
+    <script type="module">
+      const medicines = [
+        {
+          id: 1,
+          name: "Paracetamol 500mg",
+          type: "Tablet",
+          category: "paracetamol",
+          desc: "Pereda demam dan nyeri ringan hingga sedang",
+          price: "Rp 15.000",
+          icon: "💊",
+          prescription: false,
+        },
+        {
+          id: 2,
+          name: "Vitamin C 1000mg",
+          type: "Tablet Effervescent",
+          category: "vitamin",
+          desc: "Meningkatkan daya tahan tubuh",
+          price: "Rp 35.000",
+          icon: "🍊",
+          prescription: false,
+        },
+        {
+          id: 3,
+          name: "Amoxicillin 500mg",
+          type: "Kapsul",
+          category: "antibiotik",
+          desc: "Antibiotik untuk infeksi bakteri",
+          price: "Rp 25.000",
+          icon: "💊",
+          prescription: true,
+        },
+        {
+          id: 4,
+          name: "OBH Combi",
+          type: "Sirup",
+          category: "flu",
+          desc: "Meredakan batuk berdahak",
+          price: "Rp 18.000",
+          icon: "🍯",
+          prescription: false,
+        },
+        {
+          id: 5,
+          name: "Multivitamin",
+          type: "Tablet",
+          category: "vitamin",
+          desc: "Suplemen vitamin lengkap",
+          price: "Rp 45.000",
+          icon: "💊",
+          prescription: false,
+        },
+        {
+          id: 6,
+          name: "Ibuprofen 400mg",
+          type: "Tablet",
+          category: "paracetamol",
+          desc: "Pereda nyeri dan antiinflamasi",
+          price: "Rp 20.000",
+          icon: "💊",
+          prescription: false,
+        },
+        {
+          id: 7,
+          name: "Omega 3 Fish Oil",
+          type: "Kapsul",
+          category: "supplement",
+          desc: "Baik untuk jantung dan otak",
+          price: "Rp 85.000",
+          icon: "🐟",
+          prescription: false,
+        },
+        {
+          id: 8,
+          name: "Antimo",
+          type: "Tablet",
+          category: "supplement",
+          desc: "Mencegah mual dan muntah",
+          price: "Rp 12.000",
+          icon: "💊",
+          prescription: false,
+        },
+        {
+          id: 9,
+          name: "Paramex",
+          type: "Tablet",
+          category: "paracetamol",
+          desc: "Obat sakit kepala",
+          price: "Rp 8.000",
+          icon: "💊",
+          prescription: false,
+        },
+        {
+          id: 10,
+          name: "Betadine Gargle",
+          type: "Obat Kumur",
+          category: "flu",
+          desc: "Antiseptik untuk tenggorokan",
+          price: "Rp 32.000",
+          icon: "🧴",
+          prescription: false,
+        },
+        {
+          id: 11,
+          name: "Zinc 20mg",
+          type: "Tablet",
+          category: "supplement",
+          desc: "Meningkatkan imunitas tubuh",
+          price: "Rp 40.000",
+          icon: "⚡",
+          prescription: false,
+        },
+        {
+          id: 12,
+          name: "Vitamin D3 1000 IU",
+          type: "Kapsul",
+          category: "vitamin",
+          desc: "Kesehatan tulang dan imun",
+          price: "Rp 55.000",
+          icon: "☀️",
+          prescription: false,
+        },
+      ];
+
+      let currentCategory = "all";
+      let searchQuery = "";
+
+      function renderMedicines() {
+        const grid = document.getElementById("pharmacyGrid");
+        let filtered = medicines;
+
+        // Filter by category
+        if (currentCategory !== "all") {
+          filtered = filtered.filter((m) => m.category === currentCategory);
+        }
+
+        // Filter by search query
+        if (searchQuery) {
+          filtered = filtered.filter(
+            (m) =>
+              m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              m.desc.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="no-results" style="grid-column: 1 / -1;">
+              <div class="no-results-icon">🔍</div>
+              <h3>Tidak ada obat ditemukan</h3>
+              <p>Coba kata kunci atau kategori lain</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (med) => `
+            <div class="medicine-card">
+              <div class="medicine-icon">${med.icon}</div>
+              ${
+                med.prescription
+                  ? '<div class="prescription-required">⚠️ Perlu Resep</div>'
+                  : ""
+              }
+              <div class="medicine-name">${med.name}</div>
+              <div class="medicine-type">${med.type}</div>
+              <div class="medicine-desc">${med.desc}</div>
+              <div class="medicine-price">${med.price}</div>
+              <button class="btn-buy" onclick="buyMedicine(${med.id})">
+                ${
+                  med.prescription
+                    ? "📋 Perlu Resep Dokter"
+                    : "🛒 Beli Sekarang"
+                }
+              </button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      window.filterCategory = function (category) {
+        currentCategory = category;
+        renderMedicines();
+
+        // Update active button
+        document.querySelectorAll(".category-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+      };
+
+      window.buyMedicine = function (medId) {
+        const med = medicines.find((m) => m.id === medId);
+        if (med.prescription) {
+          alert(
+            "⚠️ Obat ini memerlukan resep dokter.\n\nSilakan konsultasi dengan dokter kami terlebih dahulu untuk mendapatkan resep."
+          );
+        } else {
+          if (confirm(`Beli ${med.name} seharga ${med.price}?`)) {
+            alert(
+              "✅ Pesanan berhasil!\n\nObat akan dikirim ke alamat Anda dalam 1-2 hari kerja.\n\nTerima kasih telah menggunakan layanan Klinik-Ku! 💚"
+            );
+          }
+        }
+      };
+
+      // Search functionality
+      const searchInput = document.getElementById("searchInput");
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderMedicines();
+      });
+
+      // Initial render
+      renderMedicines();
+    </script>
+  </body>
+</html>
